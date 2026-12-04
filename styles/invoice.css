@@ -1,6 +1,8 @@
 /* The printed invoice (also used for the live preview). Letter size. */
 
-@page { size: letter; margin: 0.6in 0.7in; }
+/* Margins live on the invoice, not @page, so they print even when Chrome's
+   Margins option is "None". `clone` repeats them on every page. */
+@page { size: letter; margin: 0; }
 
 .page {
   width: 8.5in;
@@ -69,4 +71,9 @@
 
 @media print {
   .inv { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-root .inv {
+    padding: 0.6in 0.7in;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 }
