@@ -44,7 +44,7 @@ Settings > *Download backup* saves everything as one JSON file. *Restore backup*
 No build step. Serve the folder and open it in Chrome:
 
 ```sh
-npm start        # python3 -m http.server 8080 → http://localhost:8080
+npm start        # python3 serve.py 8080 (no caching) → http://localhost:8080
 npm test         # node --test: money, sentences, totals, dates
 ```
 
