@@ -21,7 +21,7 @@ Nothing is stored on the web server.
    - The token is what stops anyone else writing to the Sheet. Keep the URL and token private.
    - If you change the script later: Deploy > Manage deployments > Edit > Version: **New version**, so the URL stays the same.
    - The app rewrites its rows on every save, so don't edit them by hand. Add your own tabs for summaries.
-4. **Clients**: Clients > *Import CSV* takes a CSV with columns like Client, Contact, Phone, Email, Address, Terms, Notes. From the old spreadsheet, use File > Download > CSV on its Clients tab.
+4. **Clients**: Clients > *Import CSV* takes a CSV with columns like Client, Contact, Phone, Email, Second contact, Second contact phone, Second contact email, Address, Terms, Notes. The second contact is kept for reference and never printed. From the old spreadsheet, use File > Download > CSV on its Clients tab.
 
 ## Making an invoice
 

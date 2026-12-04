@@ -24,8 +24,10 @@ const TABS = {
   Invoices: ['Number', 'Date', 'Due date', 'Client', 'Contact', 'Job', 'Description', 'Sub total',
     'Discount', 'Tax', 'Total', 'Deposit', 'Balance', 'Status', 'Paid date', 'Updated'],
   Items: ['Invoice', 'Section', 'Item', 'Qty', 'Unit', 'Rate', 'Amount', 'Sentence', 'Notes'],
-  Clients: ['Name', 'Contact', 'Phone', 'Email', 'Address', 'Terms', 'Notes', 'Id'],
+  Clients: ['Name', 'Contact', 'Phone', 'Email', 'Second contact', 'Second contact phone',
+    'Second contact email', 'Address', 'Terms', 'Notes', 'Id'],
 };
+const CLIENT_ID_COL = 10; // 'Id', counting from 0
 
 function doGet(e) {
   if (e.parameter.token !== TOKEN) return json({ ok: false, error: 'Wrong token' });
@@ -41,7 +43,7 @@ function doPost(e) {
     if (body.type === 'invoice') saveInvoice(body.invoice);
     else if (body.type === 'deleteInvoice') deleteInvoice(String(body.number));
     else if (body.type === 'client') saveClient(body.client);
-    else if (body.type === 'deleteClient') removeRows('Clients', 7, String(body.id));
+    else if (body.type === 'deleteClient') removeRows('Clients', CLIENT_ID_COL, String(body.id));
     return json({ ok: true });
   } finally {
     lock.releaseLock();
@@ -112,7 +114,9 @@ function deleteInvoice(number) {
 }
 
 function saveClient(c) {
-  upsertRow('Clients', 7, String(c.id), [
-    c.name, c.contact || '', c.phone || '', c.email || '', c.address || '', c.terms || '', c.notes || '', c.id,
+  upsertRow('Clients', CLIENT_ID_COL, String(c.id), [
+    c.name, c.contact || '', c.phone || '', c.email || '',
+    c.contact2 || '', c.contact2Phone || '', c.contact2Email || '',
+    c.address || '', c.terms || '', c.notes || '', c.id,
   ]);
 }

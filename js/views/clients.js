@@ -9,6 +9,10 @@ const FIELDS = [
   ['contact', 'Contact'],
   ['phone', 'Phone'],
   ['email', 'Email'],
+  // Second contact: kept for reference, not printed on invoices
+  ['contact2', 'Second contact (not printed)'],
+  ['contact2Phone', 'Second contact phone'],
+  ['contact2Email', 'Second contact email'],
   ['address', 'Address'],
   ['terms', 'Terms (days, blank = default)'],
   ['notes', 'Notes (not printed)'],
@@ -16,6 +20,7 @@ const FIELDS = [
 
 // CSV header → field, matched by how the header starts (case-insensitive).
 const HEADER_MAP = [
+  ['second contact phone', 'contact2Phone'], ['second contact email', 'contact2Email'], ['second contact', 'contact2'],
   ['client', 'name'], ['name', 'name'], ['company', 'name'], ['contact', 'contact'], ['phone', 'phone'],
   ['email', 'email'], ['address', 'address'], ['terms', 'terms'], ['notes', 'notes'],
 ];
@@ -29,7 +34,9 @@ export function mount(el) {
       <form class="panel client-form" autocomplete="off">
         <h3>${c.id && s.clients.some((x) => x.id === c.id) ? 'Edit client' : 'New client'}</h3>
         <div class="grid2">
-          ${FIELDS.map(([f, label]) => (f === 'address' || f === 'notes'
+          ${FIELDS.map(([f, label]) => (f === 'contact2'
+            ? `<label class="span2">${label}<input name="${f}" value="${esc(c[f])}"></label>`
+            : f === 'address' || f === 'notes'
             ? `<label class="span2">${label}<textarea name="${f}" rows="2">${esc(c[f])}</textarea></label>`
             : `<label>${label}<input name="${f}" value="${esc(c[f])}" ${f === 'terms' ? 'type="number" min="0"' : ''}></label>`)).join('')}
         </div>
@@ -58,7 +65,8 @@ export function mount(el) {
           ${list.map((c) => `
             <tr>
               <td><strong>${esc(c.name)}</strong>${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}</td>
-              <td>${esc(c.contact)}</td>
+              <td>${esc(c.contact)}${c.contact2 || c.contact2Phone || c.contact2Email
+                ? `<div class="muted">${[c.contact2, c.contact2Phone, c.contact2Email].filter(Boolean).map(esc).join('<br>')}</div>` : ''}</td>
               <td>${esc(c.phone)}</td>
               <td>${esc(c.email)}</td>
               <td>${nl(c.address)}</td>
