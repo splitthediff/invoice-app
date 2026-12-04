@@ -45,8 +45,20 @@
 .inv-sum-row { display: grid; grid-template-columns: 1fr 1.05in; gap: 8pt; text-align: right; }
 .inv-sum-row span:last-child { font-variant-numeric: tabular-nums; }
 .inv-sum-row.is-sub { margin-top: 6pt; }
-.inv-sum-row.is-total { font-weight: 700; border-top: var(--rule-total) solid #000; padding-top: 4pt; margin-top: 4pt; }
-.inv-sum-row.is-balance { font-weight: 700; border-top: var(--rule) solid #000; padding-top: 3pt; margin-top: 3pt; }
+.inv-sum-row.is-total { font-weight: 700; padding-top: calc(var(--rule-total) + 4pt); margin-top: 4pt; }
+.inv-sum-row.is-balance { font-weight: 700; padding-top: calc(var(--rule) + 3pt); margin-top: 3pt; }
+/* Total rules run 2/3 of the column, from the right; the labels stay put */
+.inv-sum-row.is-total, .inv-sum-row.is-balance, .inv-section-total { position: relative; }
+.inv-sum-row.is-total::before, .inv-sum-row.is-balance::before, .inv-section-total::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 66.67%;
+  border-top: var(--rule-total) solid #000;
+}
+.inv-sum-row.is-total::before, .inv-sum-row.is-balance::before { top: 0; }
+.inv-sum-row.is-balance::before { border-top-width: var(--rule); }
+.inv-section-total::after { bottom: 0; }
 
 /* Sections */
 .inv-section { margin-bottom: 18pt; }
@@ -59,10 +71,9 @@
   grid-template-columns: 1fr 1.05in;
   gap: 8pt;
   margin-left: 50%;
-  padding: 3pt 0;
+  padding: 3pt 0 calc(var(--rule-total) + 3pt);
   text-align: right;
   font-weight: 700;
-  border-bottom: var(--rule-total) solid #000;
   break-inside: avoid;
 }
 .inv-section-total span:last-child { font-variant-numeric: tabular-nums; }
