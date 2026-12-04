@@ -1,0 +1,78 @@
+// Hash router, the status line (folder + Sheet), and the unsaved-changes guard.
+
+import { load } from './store.js';
+import * as folder from './folder.js';
+import * as sheet from './sheet.js';
+import * as invoicesView from './views/invoices.js';
+import * as editorView from './views/editor.js';
+import * as clientsView from './views/clients.js';
+import * as settingsView from './views/settings.js';
+
+load();
+
+const view = document.getElementById('view');
+const statusEl = document.getElementById('status');
+let current = {};
+let currentHash = '';
+let skipNext = false;
+
+function parse(hash) {
+  const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
+  const [name = 'invoices', id] = path.split('/');
+  return { name: name || 'invoices', id, params: new URLSearchParams(query) };
+}
+
+function route(e) {
+  if (skipNext) { skipNext = false; return; }
+  if (current.isDirty?.() && !confirm('Leave without saving this invoice?')) {
+    skipNext = true;
+    location.hash = e?.oldURL ? new URL(e.oldURL).hash : currentHash;
+    return;
+  }
+  current.destroy?.();
+  currentHash = location.hash || '#/invoices';
+  const { name, id, params } = parse(currentHash);
+  view.innerHTML = '';
+  document.querySelectorAll('.nav a').forEach((a) => {
+    a.classList.toggle('is-active', a.dataset.nav === (name === 'invoice' ? 'invoices' : name));
+  });
+  const ctx = { refreshStatus };
+  if (name === 'new') current = editorView.mount(view, { from: params.get('from') });
+  else if (name === 'invoice') current = editorView.mount(view, { id });
+  else if (name === 'clients') current = clientsView.mount(view, ctx);
+  else if (name === 'settings') current = settingsView.mount(view, ctx);
+  else current = invoicesView.mount(view, ctx);
+  window.scrollTo(0, 0);
+}
+
+function refreshStatus() {
+  const parts = [];
+  const fs = folder.status();
+  if (fs === 'ok') parts.push(`<span class="ok">Folder: ${folder.folderName()}</span>`);
+  else if (fs === 'needs-permission') parts.push('<button class="link warn" data-reconnect>Reconnect folder</button>');
+  else if (fs === 'none') parts.push('<a href="#/settings" class="muted">No folder</a>');
+  if (sheet.configured()) {
+    const n = sheet.pending();
+    parts.push(n ? `<span class="warn">Sheet: ${n} waiting${navigator.onLine ? '' : ' (offline)'}</span>` : '<span class="ok">Sheet: up to date</span>');
+  } else parts.push('<a href="#/settings" class="muted">Sheet not set up</a>');
+  statusEl.innerHTML = parts.join(' · ');
+}
+
+statusEl.addEventListener('click', async (e) => {
+  if (!e.target.matches('[data-reconnect]')) return;
+  await folder.reconnect();
+  refreshStatus();
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (current.isDirty?.()) e.preventDefault();
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('online', refreshStatus);
+window.addEventListener('offline', refreshStatus);
+sheet.events.addEventListener('change', refreshStatus);
+
+await folder.init().catch((err) => console.warn('Folder init failed', err));
+refreshStatus();
+route();
+sheet.flush();

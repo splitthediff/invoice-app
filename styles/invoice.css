@@ -1,0 +1,72 @@
+/* The printed invoice (also used for the live preview). Letter size. */
+
+@page { size: letter; margin: 0.6in 0.7in; }
+
+.page {
+  width: 8.5in;
+  min-height: 11in;
+  padding: 0.6in 0.7in;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+}
+
+.inv {
+  --rule: 1.25pt;
+  --rule-heavy: 2pt;
+  --rule-total: 3pt;
+  --grey: #777;
+  font: 9.5pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000;
+}
+
+.inv-title { margin: 0 0 14pt; text-align: right; font-size: 18pt; font-weight: 700; }
+
+.inv-cols { display: flex; justify-content: space-between; gap: 24pt; }
+.inv-right { text-align: right; padding-top: 14pt; }
+.inv-client { min-width: 0; }
+
+.inv-meta { display: grid; gap: 1pt; margin: 0; min-width: 2.9in; }
+.inv-meta div { display: flex; gap: 4pt; }
+.inv-meta dt { font-weight: 700; }
+.inv-meta dd { margin: 0; }
+
+.inv-rule { border: 0; border-top: var(--rule) solid #000; margin: 6pt 0 10pt; }
+.inv-rule--heavy { border-top-width: var(--rule-heavy); margin: 14pt 0 12pt; }
+
+.inv-label { font-size: 7pt; text-transform: uppercase; color: var(--grey); letter-spacing: .02em; margin-top: 2pt; }
+.inv-job { font-size: 11pt; font-weight: 700; margin-bottom: 4pt; }
+.inv-desc { margin-bottom: 4pt; }
+
+/* Costs summary: right half */
+.inv-summary { margin: 0 0 22pt 50%; }
+.inv-summary-title { font-weight: 700; text-align: right; padding-right: 1.15in; }
+.inv-sum-row { display: grid; grid-template-columns: 1fr 1.05in; gap: 8pt; text-align: right; }
+.inv-sum-row span:last-child { font-variant-numeric: tabular-nums; }
+.inv-sum-row.is-sub { margin-top: 6pt; }
+.inv-sum-row.is-total { font-weight: 700; border-top: var(--rule-total) solid #000; padding-top: 4pt; margin-top: 4pt; }
+.inv-sum-row.is-balance { font-weight: 700; border-top: var(--rule) solid #000; padding-top: 3pt; margin-top: 3pt; }
+
+/* Sections */
+.inv-section { margin-bottom: 18pt; }
+.inv-section-title { margin: 0 0 3pt; font-size: 9.5pt; font-weight: 700; }
+.inv-item { display: grid; grid-template-columns: 1fr 1.05in; gap: 8pt; padding: 0 0 5pt 12pt; break-inside: avoid; }
+.inv-amt { text-align: right; align-self: center; font-variant-numeric: tabular-nums; }
+.inv-notes { color: var(--grey); }
+.inv-section-total {
+  display: grid;
+  grid-template-columns: 1fr 1.05in;
+  gap: 8pt;
+  margin-left: 50%;
+  padding: 3pt 0;
+  text-align: right;
+  font-weight: 700;
+  border-bottom: var(--rule-total) solid #000;
+  break-inside: avoid;
+}
+.inv-section-total span:last-child { font-variant-numeric: tabular-nums; }
+
+.inv-foot { margin-top: 14pt; break-inside: avoid; }
+
+@media print {
+  .inv { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
