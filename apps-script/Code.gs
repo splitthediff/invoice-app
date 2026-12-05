@@ -1,4 +1,9 @@
 /**
+ * @OnlyCurrentDoc
+ * (Tells Google this script only needs access to this one spreadsheet, not all of them.)
+ */
+
+/**
  * Invoice log for the invoice app.
  *
  * Set-up (once):
