@@ -4,7 +4,7 @@ A small invoicing app for Studio Dare. It runs in Chrome, works offline, and kee
 
 1. **This browser** (the working copy).
 2. **A folder you pick** (e.g. in Dropbox): `invoices/<number>.json`, `clients.json`, `settings.json`.
-3. **A Google Sheet log**: an `Invoices` tab (one row per invoice), an `Items` tab (one row per item) and a `Clients` tab.
+3. **A Google Sheet log**: a `Log` tab to read (one row per invoice, newest first, with its items grouped underneath), plus plain `Invoices`, `Items` and `Clients` tabs for filtering and pivot tables.
 
 Nothing is stored on the web server.
 
