@@ -49,7 +49,7 @@ No browser test setup is checked in. Past checks drove system Chrome headless wi
 ## Local test copy
 
 - Any page served from localhost is a test copy (`js/env.js`): yellow banner, Dropbox folder and Sheet saving switched off, so a test copy can never write to Leanne's real folder or Sheet. Browser tests that need the folder or Sheet set `localStorage['invoice-app-allow-local-sync'] = '1'` first.
-- `~/Documents/Code/invoice-app` is checked out and served on port 8765 as her real app until she has moved to Netlify. Don't change its files or branch while she still uses it (the banner would switch off her real saving). Develop in a worktree, e.g. `../invoice-app-dev`, served with `python3 serve.py 8770`.
+- Leanne moved to her Netlify address on 2026-12-29 and stopped using localhost:8765, so this folder is development only (`npm start`). Her old localhost:8765 Chrome data is kept as a spare for a few weeks.
 
 ## Branches
 
