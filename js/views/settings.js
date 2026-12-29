@@ -6,9 +6,34 @@ import * as folder from '../folder.js';
 import * as sheet from '../sheet.js';
 import { esc, toast, download } from '../util.js';
 import { todayISO } from '../money.js';
+import { chooseDirection } from '../folder-guard.js';
 
 export function mount(el, { refreshStatus }) {
   const s = getState();
+
+  // After a folder is picked: save into it if that is safe, load from it if this browser is empty,
+  // and ask if both hold different data. An empty browser must never overwrite the folder's copy.
+  async function pickFolder() {
+    await folder.connect();
+    const data = await folder.readAll();
+    const dir = chooseDirection(getState(), data);
+    const found = `${data.invoices.length} invoice(s) and ${data.clients.length} client(s)`;
+    let load = dir === 'load';
+    if (dir === 'ask') {
+      load = confirm(`This folder already has ${found}, and it differs from what is in this browser.\n\nOK: load the folder's copy into this browser (recommended).\nCancel: keep this browser's copy.`);
+      if (!load && !confirm('Replace the folder\'s copy with this browser\'s? Anything that is only in the folder will be overwritten.')) {
+        toast('Folder connected. Nothing was changed.');
+        return;
+      }
+    }
+    if (load) {
+      replaceAll({ settings: data.settings || getState().settings, clients: data.clients, invoices: data.invoices });
+      toast(`Loaded ${found} from the folder`);
+    } else {
+      await folder.writeEverything(getState());
+      toast('Folder connected and saved');
+    }
+  }
 
   function field(name, label, attrs = '') {
     return `<label>${label}<input name="${name}" value="${esc(s.settings[name])}" ${attrs}></label>`;
@@ -113,8 +138,8 @@ export function mount(el, { refreshStatus }) {
   });
 
   const run = {
-    'folder-connect': async () => { await folder.connect(); await folder.writeEverything(getState()); toast('Folder connected and saved'); },
-    'folder-change': async () => { await folder.connect(); await folder.writeEverything(getState()); toast('Folder changed and saved'); },
+    'folder-connect': pickFolder,
+    'folder-change': pickFolder,
     'folder-reconnect': async () => { await folder.reconnect(); },
     'folder-write': async () => { await folder.writeEverything(getState()); toast('Saved everything to the folder'); },
     'folder-load': async () => {
