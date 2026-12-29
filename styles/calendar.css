@@ -1,0 +1,47 @@
+/* "Days worked" calendar pop-up and its button in the invoice editor. */
+
+.i-days { grid-column: 5 / 7; align-self: start; text-align: right; }
+
+dialog.work-cal {
+  width: min(400px, 94vw);
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow: 0 6px 30px rgba(0, 0, 0, .25);
+}
+dialog.work-cal::backdrop { background: rgba(0, 0, 0, .35); }
+.work-cal h3 { margin: 0 0 10px; font-size: 16px; }
+
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { text-align: center; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+
+.cal-day {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px var(--font);
+  cursor: pointer;
+}
+.cal-day:hover { border-color: var(--ink); }
+.cal-day small { position: absolute; right: 3px; bottom: 1px; font-size: 9px; }
+.cal-day.is-today { border-color: var(--ink); }
+.cal-day.is-marked { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }
+.cal-day.is-selected { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.cal-edit { margin: 14px 0 6px; min-height: 76px; }
+.cal-edit p { margin: 0; }
+.cal-edit-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.cal-presets { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.cal-presets .btn { min-width: 40px; text-align: center; }
+.cal-custom { display: flex; align-items: center; gap: 6px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 13px; }
+.cal-custom input { width: 64px; margin: 0; }
+
+.cal-preview { margin: 8px 0 4px; padding: 8px 10px; background: var(--panel); border-radius: 3px; color: #555; font-size: 13px; }
+.cal-sum p { margin: 0 0 4px; font-size: 12px; }

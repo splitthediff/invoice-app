@@ -5,6 +5,8 @@ import { saveInvoice, deleteInvoice, saveClient } from '../actions.js';
 import { renderInvoice } from '../render-invoice.js';
 import { esc, toast } from '../util.js';
 import { addDays, todayISO, termsFor, lineCents, fmt, pdfName } from '../money.js';
+import { openWorkCalendar } from '../calendar.js';
+import { workNoteText, totalDays, fmtDays, applyToNotes } from '../worklog.js';
 
 const blankItem = () => ({ item: '', qty: '', unit: '', rate: '', notes: '' });
 const CLIENT_FIELDS = ['name', 'contact', 'phone', 'email', 'address', 'terms', 'notes'];
@@ -31,6 +33,14 @@ export function newInvoice(settings, from = null) {
       paidDate: '',
       dueOverride: false,
     };
+  // A duplicate starts with no logged days, and without the dates line the calendar wrote
+  for (const sec of from ? inv.sections : []) {
+    for (const it of sec.items) {
+      it.notes = applyToNotes(it.notes, it.workNote, '');
+      delete it.workLog;
+      delete it.workNote;
+    }
+  }
   inv.id = uid();
   inv.number = settings.nextNumber;
   inv.date = date;
@@ -97,6 +107,7 @@ export function mount(el, { id, from }) {
           <button type="button" class="icon" data-action="item-remove" ${at} title="Remove item">✕</button>
         </span>
         <textarea class="i-notes" ${at} data-key="notes" rows="2" placeholder="Description / notes (prints in grey under the item)">${esc(it.notes)}</textarea>
+        <span class="i-days"><button type="button" class="link small" data-action="item-days" ${at}>Days worked${it.workLog?.length ? ` · ${fmtDays(totalDays(it.workLog))}` : ''}</button></span>
       </div>`;
   }
 
@@ -270,6 +281,24 @@ export function mount(el, { id, from }) {
       const items = inv.sections[b.dataset.sec].items;
       items.splice(b.dataset.item, 1);
       if (!items.length) items.push(blankItem());
+      refresh();
+    },
+    'item-days': async (b) => {
+      const it = inv.sections[b.dataset.sec].items[b.dataset.item];
+      const unit = (it.unit || '').trim();
+      const perDay = !unit || /^days?$/i.test(unit);   // only a day-based item gets its Qty filled
+      const log = await openWorkCalendar({ log: it.workLog, startISO: inv.date, fills: perDay, unit });
+      if (log === null || (!log.length && !it.workLog?.length)) return false;
+      const note = workNoteText(log);
+      it.notes = applyToNotes(it.notes, it.workNote, note);
+      if (log.length) {
+        it.workLog = log;
+        it.workNote = note;
+        if (perDay) { it.qty = String(totalDays(log)); it.unit = unit || 'day'; }
+      } else {
+        delete it.workLog;
+        delete it.workNote;
+      }
       refresh();
     },
     'item-up': (b) => move(inv.sections[b.dataset.sec].items, +b.dataset.item, -1),

@@ -29,6 +29,7 @@ Nothing is stored on the web server.
 - Pick a client, or choose **+ New client…** to add one without leaving the invoice.
 - **Sections**: type a title, or pick one from the list. New titles and units are remembered. Use **+ Add section** for more.
 - **Items**: item, qty (decimals are fine: 1.25, 1.5), unit, rate. They print as "Animation & Design Work @ 1,000.00 each/day for 17.5 days". Notes print in grey underneath.
+- **Days worked**: the link under an item opens a calendar. Click the days you worked, then click a marked day to set how long (1, ¾, ½, ¼ or any number). **Add to notes** writes a line like `Dec 1, 2, 3 (1 day each) · Dec 8 (0.5 day)` plus a total into the item's notes, and fills Qty with the total when the unit is *day* (or blank). Reopen it to change the days: only that line is replaced, so anything you typed in the notes stays. An item billed per hour, week or item gets the notes but keeps its own Qty.
 - **Save** (or Cmd+S) writes to the browser, the folder and the Sheet.
 - **Print / PDF** opens the print dialog. Choose *Save as PDF*. The file is named like `Ocrevus Zunovo GFX_20260505_invoice_1043`. Turn off *Headers and footers* in the print options.
 - **Invoices** lists everything, with the items under ▸. Change the status there, and when you mark an invoice Paid it records today as the paid date.
