@@ -204,3 +204,6 @@ fieldset:not(.grid2) > label + label { margin-top: 10px; }
 .pill { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
 .pill-ok { background: #e3f3e6; color: #1d6b2e; }
 .pill-todo { background: #fbe9d7; color: #8a4b0f; }
+
+.local-banner { position: sticky; top: 0; z-index: 10; background: #ffd400; color: #111; text-align: center; font-size: 13px; font-weight: 700; padding: 8px 24px; }
+.local-banner + .app .top { top: 34px; }

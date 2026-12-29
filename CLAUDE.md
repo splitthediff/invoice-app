@@ -46,6 +46,11 @@ No browser test setup is checked in. Past checks drove system Chrome headless wi
 - **Days worked calendar (merged into `main`):** a "Days worked" link per item opens a month calendar (`js/calendar.js`), writes a compact dates line plus total into the item's notes (`js/worklog.js`, pure and tested) and fills Qty for day-based items. Optional `workLog`/`workNote` fields on an item; nothing else changes.
 - `~/Documents/Code/invoice-template/` is the earlier Google Sheets template (openpyxl). It is superseded and left as is.
 
+## Local test copy
+
+- Any page served from localhost is a test copy (`js/env.js`): yellow banner, Dropbox folder and Sheet saving switched off, so a test copy can never write to Leanne's real folder or Sheet. Browser tests that need the folder or Sheet set `localStorage['invoice-app-allow-local-sync'] = '1'` first.
+- `~/Documents/Code/invoice-app` is checked out and served on port 8765 as her real app until she has moved to Netlify. Don't change its files or branch while she still uses it (the banner would switch off her real saving). Develop in a worktree, e.g. `../invoice-app-dev`, served with `python3 serve.py 8770`.
+
 ## Branches
 
 - Work on `sandbox` (pushed to GitHub, deploys nothing). Merge `sandbox` into `main` only when Leanne says to; that merge is what deploys to Netlify. Netlify must have Branch deploys set to None and Deploy Previews off, so only `main` builds. Never commit `apps-script/Code.gs` (real token).

@@ -7,6 +7,7 @@ import * as sheet from '../sheet.js';
 import { esc, toast, download } from '../util.js';
 import { todayISO } from '../money.js';
 import { chooseDirection } from '../folder-guard.js';
+import { isLocalTest } from '../env.js';
 
 export function mount(el, { refreshStatus }) {
   const s = getState();
@@ -44,6 +45,7 @@ export function mount(el, { refreshStatus }) {
 
   function folderPanel() {
     const st = folder.status();
+    if (st === 'local-test') return '<p class="muted">Switched off on this local test copy.</p>';
     if (st === 'unsupported') return '<p class="muted">This browser can\'t save to a folder. Use Chrome, or rely on backups and the Sheet log.</p>';
     return `
       <p>${st === 'none' ? 'No folder connected.' : `Folder: <strong>${esc(folder.folderName())}</strong> — ${st === 'ok' ? 'connected' : 'needs permission (click Reconnect)'}`}</p>
@@ -64,6 +66,7 @@ export function mount(el, { refreshStatus }) {
   };
 
   function guide() {
+    if (isLocalTest) return '<div class="panel guide"><h3>Local test copy</h3><p>This copy runs on your own computer for testing. It has its own separate data, and Dropbox and Sheet saving are switched off so it can\'t touch your real files. To test with realistic invoices, use <strong>Restore backup</strong> at the bottom of this page. Do your real set-up and invoicing at your Netlify address.</p></div>';
     const fs = folder.status();
     const folderOk = fs === 'ok';
     const sheetOk = sheet.configured();
@@ -140,12 +143,12 @@ export function mount(el, { refreshStatus }) {
 
       <div class="panel">
         <h3>Sheet connection</h3>
-        <p>${sheet.configured() ? `${sheet.pending() ? `${sheet.pending()} change(s) waiting to send.` : 'Everything is sent.'}` : 'Not set up yet.'}</p>
+        <p>${isLocalTest ? 'Switched off on this local test copy.' : sheet.configured() ? `${sheet.pending() ? `${sheet.pending()} change(s) waiting to send.` : 'Everything is sent.'}` : 'Not set up yet.'}</p>
         ${sheet.configured() ? `<p>${sheetLink()}</p>` : ''}
-        <div class="row-btns">
+        ${isLocalTest ? '' : `<div class="row-btns">
           <button class="btn" type="button" data-action="sheet-test">Test connection</button>
           <button class="btn" type="button" data-action="sheet-all">Send everything to the Sheet</button>
-        </div>
+        </div>`}
       </div>
 
       <div class="panel">

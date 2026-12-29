@@ -6,6 +6,7 @@
 // sent when the network request completes. "Test connection" uses a GET, which can.
 
 import { getState, persist } from './store.js';
+import { isLocalTest } from './env.js';
 
 export const events = new EventTarget();
 const changed = () => events.dispatchEvent(new Event('change'));
@@ -18,7 +19,7 @@ function keyOf(msg) {
 
 export function configured() {
   const { sheetUrl, sheetToken } = getState().settings;
-  return Boolean(sheetUrl && sheetToken);
+  return !isLocalTest && Boolean(sheetUrl && sheetToken);
 }
 
 export function pending() {
@@ -27,6 +28,7 @@ export function pending() {
 
 // Queue a message; a newer message for the same invoice or client replaces an older one.
 export function queue(msg) {
+  if (isLocalTest) return;
   const s = getState();
   const key = keyOf(msg);
   s.outbox = s.outbox.filter((m) => m.key !== key);
@@ -64,6 +66,7 @@ export async function flush() {
 }
 
 export async function test() {
+  if (isLocalTest) throw new Error('Sheet saving is switched off on this local test copy.');
   const { sheetUrl, sheetToken } = getState().settings;
   if (!sheetUrl || !sheetToken) throw new Error('Add the web app URL and the token first.');
   const url = `${sheetUrl}${sheetUrl.includes('?') ? '&' : '?'}action=ping&token=${encodeURIComponent(sheetToken)}`;

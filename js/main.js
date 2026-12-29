@@ -2,6 +2,7 @@
 
 import { load, getState } from './store.js';
 import * as folder from './folder.js';
+import { isLocalTest } from './env.js';
 import * as sheet from './sheet.js';
 import * as invoicesView from './views/invoices.js';
 import * as editorView from './views/editor.js';
@@ -9,6 +10,11 @@ import * as clientsView from './views/clients.js';
 import * as settingsView from './views/settings.js';
 
 load();
+
+if (isLocalTest) {
+  document.getElementById('local-banner').hidden = false;
+  document.title = 'TEST · Invoices';
+}
 
 const view = document.getElementById('view');
 const statusEl = document.getElementById('status');
@@ -46,6 +52,7 @@ function route(e) {
 }
 
 function refreshStatus() {
+  if (isLocalTest) { statusEl.innerHTML = '<span class="warn">Test copy: Dropbox and Sheet saving are off</span>'; return; }
   const parts = [];
   const fs = folder.status();
   if (fs === 'ok') parts.push(`<span class="ok">Folder: ${folder.folderName()}</span>`);
