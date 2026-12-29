@@ -1,6 +1,6 @@
 // Hash router, the status line (folder + Sheet), and the unsaved-changes guard.
 
-import { load } from './store.js';
+import { load, getState } from './store.js';
 import * as folder from './folder.js';
 import * as sheet from './sheet.js';
 import * as invoicesView from './views/invoices.js';
@@ -53,7 +53,8 @@ function refreshStatus() {
   else if (fs === 'none') parts.push('<a href="#/settings" class="muted">No folder</a>');
   if (sheet.configured()) {
     const n = sheet.pending();
-    parts.push(n ? `<span class="warn">Sheet: ${n} waiting${navigator.onLine ? '' : ' (offline)'}</span>` : '<span class="ok">Sheet: up to date</span>');
+    const sheetUrl = /^https:\/\//.test(getState().settings.sheetFileUrl || '') ? getState().settings.sheetFileUrl : '';
+    parts.push(n ? `<span class="warn">Sheet: ${n} waiting${navigator.onLine ? '' : ' (offline)'}</span>` : `<span class="ok">${sheetUrl ? `<a href="${sheetUrl.replace(/"/g, '%22')}" target="_blank" rel="noopener">Sheet ↗</a>` : 'Sheet'}: up to date</span>`);
   } else parts.push('<a href="#/settings" class="muted">Sheet not set up</a>');
   statusEl.innerHTML = parts.join(' · ');
 }

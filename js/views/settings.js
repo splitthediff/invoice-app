@@ -56,6 +56,13 @@ export function mount(el, { refreshStatus }) {
       </div>`;
   }
 
+  const sheetLink = (label = 'Open the Sheet') => {
+    const { sheetFileUrl, sheetFileName } = getState().settings;
+    return /^https:\/\//.test(sheetFileUrl || '')
+      ? `<a href="${esc(sheetFileUrl)}" target="_blank" rel="noopener">${label}${sheetFileName ? ` “${esc(sheetFileName)}”` : ''} ↗</a>`
+      : '<span class="muted">Click <strong>Test connection</strong> to get a link to the Sheet. (If you set the script up before this link existed, update it once: use Copy the script, paste it over the old one in Apps Script, then Deploy → Manage deployments → pencil → Version: New version → Deploy.)</span>';
+  };
+
   function guide() {
     const fs = folder.status();
     const folderOk = fs === 'ok';
@@ -68,6 +75,7 @@ export function mount(el, { refreshStatus }) {
         <p class="muted">Two places keep a copy of every invoice, so nothing is lost: a Dropbox folder and a Google Sheet. Follow the steps below, one time each.</p>
         <details ${folderOk ? '' : 'open'}>
           <summary>Dropbox folder ${folderState}</summary>
+          ${fs !== 'none' && fs !== 'unsupported' ? `<p>Saving to the folder named <strong>${esc(folder.folderName())}</strong>. <span class="muted">Chrome only tells the app the folder's name, not where it sits in Dropbox. To find it, search Dropbox for that name.</span></p>` : ''}
           <ol>
             <li>Click <strong>Choose folder…</strong> in the Dropbox folder box further down.</li>
             <li>In the window that opens, go into your Dropbox, make a new folder (or pick one you made), and click <strong>Select Folder</strong>.</li>
@@ -78,6 +86,7 @@ export function mount(el, { refreshStatus }) {
         </details>
         <details ${sheetOk ? '' : 'open'}>
           <summary>Google Sheet log ${sheetOk ? pill(true, sheet.pending() ? `${sheet.pending()} waiting to send` : 'Connected') : pill(false, 'Not set up')}</summary>
+          ${sheetOk ? `<p>${sheetLink()}</p>` : ''}
           <ol>
             <li><a href="https://sheets.new" target="_blank" rel="noopener">Open a new Google Sheet</a> and give it a name, like "Invoice Log".</li>
             <li><button class="btn" type="button" data-action="script-copy">Copy the script (with my token)</button> This also makes you a private token if you don't have one yet.</li>
@@ -132,6 +141,7 @@ export function mount(el, { refreshStatus }) {
       <div class="panel">
         <h3>Sheet connection</h3>
         <p>${sheet.configured() ? `${sheet.pending() ? `${sheet.pending()} change(s) waiting to send.` : 'Everything is sent.'}` : 'Not set up yet.'}</p>
+        ${sheet.configured() ? `<p>${sheetLink()}</p>` : ''}
         <div class="row-btns">
           <button class="btn" type="button" data-action="sheet-test">Test connection</button>
           <button class="btn" type="button" data-action="sheet-all">Send everything to the Sheet</button>
@@ -198,7 +208,11 @@ export function mount(el, { refreshStatus }) {
       await navigator.clipboard.writeText(code);
       toast('Script copied. Now paste it into Apps Script.');
     },
-    'sheet-test': async () => { await sheet.test(); toast('Connected to the Sheet'); },
+    'sheet-test': async () => {
+      const data = await sheet.test();
+      if (data.url) await saveSettings({ ...getState().settings, sheetFileUrl: data.url, sheetFileName: data.sheet || '' });
+      toast('Connected to the Sheet');
+    },
     'sheet-all': async () => {
       if (!sheet.configured()) { toast('Add the web app URL and token, then save settings.'); return; }
       sendEverything();

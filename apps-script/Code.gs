@@ -55,7 +55,7 @@ function onOpen() {
 
 function doGet(e) {
   if (e.parameter.token !== TOKEN) return json({ ok: false, error: 'Wrong token' });
-  return json({ ok: true, sheet: SpreadsheetApp.getActive().getName() });
+  return json({ ok: true, sheet: SpreadsheetApp.getActive().getName(), url: SpreadsheetApp.getActive().getUrl() });
 }
 
 function doPost(e) {
