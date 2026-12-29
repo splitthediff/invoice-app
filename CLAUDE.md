@@ -46,6 +46,10 @@ No browser test setup is checked in. Past checks drove system Chrome headless wi
 - **Days worked calendar (merged into `main`):** a "Days worked" link per item opens a month calendar (`js/calendar.js`), writes a compact dates line plus total into the item's notes (`js/worklog.js`, pure and tested) and fills Qty for day-based items. Optional `workLog`/`workNote` fields on an item; nothing else changes.
 - `~/Documents/Code/invoice-template/` is the earlier Google Sheets template (openpyxl). It is superseded and left as is.
 
+## Branches
+
+- Work on `sandbox` (pushed to GitHub, deploys nothing). Merge `sandbox` into `main` only when Leanne says to; that merge is what deploys to Netlify. Netlify must have Branch deploys set to None and Deploy Previews off, so only `main` builds. Never commit `apps-script/Code.gs` (real token).
+
 ## Working with Leanne
 
 - She is a designer, not a developer: explain steps in plain terms, with exact click paths.
