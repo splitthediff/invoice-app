@@ -10,6 +10,8 @@ Nothing is stored on the web server.
 
 ## First-time set-up
 
+Settings opens with a **Set-up guide** that walks through the Dropbox folder and the Google Sheet step by step, with a link to a new Sheet and a button that copies the script with your token already filled in. The steps below are the same, in short.
+
 1. **Settings**: fill in the studio details, payment details and notes, and set the next invoice number.
 2. **Folder**: Settings > Dropbox folder > *Choose folder…*. Pick (or make) a folder in Dropbox. Chrome asks again for permission in each new session; click *Reconnect folder* at the top right when it does.
 3. **Google Sheet**:

@@ -56,9 +56,46 @@ export function mount(el, { refreshStatus }) {
       </div>`;
   }
 
+  function guide() {
+    const fs = folder.status();
+    const folderOk = fs === 'ok';
+    const sheetOk = sheet.configured();
+    const pill = (ok, text) => `<span class="pill ${ok ? 'pill-ok' : 'pill-todo'}">${text}</span>`;
+    const folderState = fs === 'unsupported' ? pill(false, 'Needs Chrome') : fs === 'none' ? pill(false, 'Not set up') : folderOk ? pill(true, 'Connected') : pill(false, 'Click Reconnect');
+    return `
+      <div class="panel guide">
+        <h3>Set-up guide</h3>
+        <p class="muted">Two places keep a copy of every invoice, so nothing is lost: a Dropbox folder and a Google Sheet. Follow the steps below, one time each.</p>
+        <details ${folderOk ? '' : 'open'}>
+          <summary>Dropbox folder ${folderState}</summary>
+          <ol>
+            <li>Click <strong>Choose folder…</strong> in the Dropbox folder box further down.</li>
+            <li>In the window that opens, go into your Dropbox, make a new folder (or pick one you made), and click <strong>Select Folder</strong>.</li>
+            <li>Chrome asks to let this site edit files. Click <strong>Edit files</strong> (or <strong>Allow</strong>).</li>
+            <li>That's it. Every save now writes to that folder. After you quit and reopen Chrome, click <strong>Reconnect folder</strong> at the top right (one click).</li>
+          </ol>
+          <p class="muted">New computer or web address? Choose the same folder and the app loads your invoices, clients and settings from it. It never overwrites them with an empty copy.</p>
+        </details>
+        <details ${sheetOk ? '' : 'open'}>
+          <summary>Google Sheet log ${sheetOk ? pill(true, sheet.pending() ? `${sheet.pending()} waiting to send` : 'Connected') : pill(false, 'Not set up')}</summary>
+          <ol>
+            <li><a href="https://sheets.new" target="_blank" rel="noopener">Open a new Google Sheet</a> and give it a name, like "Invoice Log".</li>
+            <li><button class="btn" type="button" data-action="script-copy">Copy the script (with my token)</button> This also makes you a private token if you don't have one yet.</li>
+            <li>In the Sheet, click <strong>Extensions → Apps Script</strong>. Select everything in the code box, paste, and click the <strong>Save</strong> icon.</li>
+            <li>Click <strong>Deploy → New deployment</strong>. Click the gear and choose <strong>Web app</strong>. Set <em>Execute as</em>: <strong>Me</strong> and <em>Who has access</em>: <strong>Anyone</strong>. Click <strong>Deploy</strong>.</li>
+            <li>Google asks you to allow access. Click <strong>Authorize access</strong>, pick your account, and if it warns the app isn't verified click <strong>Advanced → Go to (project name)</strong>, then <strong>Allow</strong>. It's your own script.</li>
+            <li>Copy the <strong>Web app URL</strong> (it ends in <code>/exec</code>) and paste it into <em>Web app URL</em> below. Click <strong>Save settings</strong>.</li>
+            <li>Click <strong>Test connection</strong>, then <strong>Send everything to the Sheet</strong>.</li>
+          </ol>
+          <p class="muted">If you change the script later: Deploy → Manage deployments → pencil icon → Version: <strong>New version</strong> → Deploy. The URL stays the same.</p>
+        </details>
+      </div>`;
+  }
+
   function render() {
     el.innerHTML = `
       <div class="bar"><h2>Settings</h2></div>
+      ${guide()}
       <form class="panel settings-form" autocomplete="off">
         <h3>Studio (top of the invoice)</h3>
         <div class="grid2">
@@ -148,6 +185,19 @@ export function mount(el, { refreshStatus }) {
       replaceAll({ settings: data.settings || s.settings, clients: data.clients, invoices: data.invoices });
       toast('Loaded from folder');
     },
+    'script-copy': async () => {
+      let token = getState().settings.sheetToken;
+      if (!token) {
+        const bytes = crypto.getRandomValues(new Uint8Array(24));
+        token = [...bytes].map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+        await saveSettings({ ...getState().settings, sheetToken: token });
+      }
+      const res = await fetch('apps-script/Code.gs', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Could not load the script.');
+      const code = (await res.text()).replace(/const TOKEN = '[^']*';/, `const TOKEN = '${token}';`);
+      await navigator.clipboard.writeText(code);
+      toast('Script copied. Now paste it into Apps Script.');
+    },
     'sheet-test': async () => { await sheet.test(); toast('Connected to the Sheet'); },
     'sheet-all': async () => {
       if (!sheet.configured()) { toast('Add the web app URL and token, then save settings.'); return; }
@@ -163,7 +213,9 @@ export function mount(el, { refreshStatus }) {
     try {
       await run[action]();
     } catch (err) {
-      if (err.name !== 'AbortError') toast(err.message || String(err));
+      if (err.name === 'AbortError') { /* picker closed */ }
+      else if (action === 'sheet-test' && err instanceof TypeError) toast('Could not reach the Sheet. Check the Web app URL ends in /exec, and that the deployment says Who has access: Anyone.');
+      else toast(err.message || String(err));
     }
     render();
     refreshStatus();
