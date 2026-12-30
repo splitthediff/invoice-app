@@ -37,3 +37,11 @@ test('missing lists are treated as empty', () => {
   assert.equal(browserCovers({}, {}), true);
   assert.equal(chooseDirection({}, {}), 'write');
 });
+
+test('time entries count as data on both sides', () => {
+  const ent = (id) => ({ id, date: '2026-12-01', hours: 4 });
+  const empty = { invoices: [], clients: [], entries: [] };
+  assert.equal(chooseDirection(empty, { settings: null, clients: [], invoices: [], entries: [ent('t1')] }), 'load');
+  assert.equal(chooseDirection({ ...empty, entries: [ent('t1')] }, { settings: null, clients: [], invoices: [], entries: [] }), 'write');
+  assert.equal(chooseDirection({ ...empty, entries: [ent('t1')] }, { settings: {}, clients: [], invoices: [], entries: [ent('t1'), ent('only-in-folder')] }), 'ask');
+});

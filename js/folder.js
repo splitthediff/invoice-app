@@ -97,10 +97,11 @@ export function writeData(name, data) {
   return guard(() => writeFile(handle, name, json(data)));
 }
 
-export async function writeEverything({ settings, clients, invoices }) {
+export async function writeEverything({ settings, clients, invoices, entries }) {
   const ok = await writeData('settings.json', settings);
   if (!ok) return false;
   await writeData('clients.json', clients);
+  await writeData('entries.json', entries || []);
   for (const inv of invoices) await writeInvoice(inv);
   return true;
 }
@@ -118,6 +119,7 @@ export async function readAll() {
   if (status() !== 'ok') throw new Error('Folder not connected');
   const settings = await readJSON(handle, 'settings.json');
   const clients = (await readJSON(handle, 'clients.json')) || [];
+  const entries = (await readJSON(handle, 'entries.json')) || [];
   const invoices = [];
   try {
     const dir = await handle.getDirectoryHandle('invoices');
@@ -130,5 +132,5 @@ export async function readAll() {
   } catch {
     // no invoices folder yet
   }
-  return { settings, clients, invoices };
+  return { settings, clients, invoices, entries };
 }

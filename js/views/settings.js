@@ -28,7 +28,7 @@ export function mount(el, { refreshStatus }) {
       }
     }
     if (load) {
-      replaceAll({ settings: data.settings || getState().settings, clients: data.clients, invoices: data.invoices });
+      replaceAll({ settings: data.settings || getState().settings, clients: data.clients, invoices: data.invoices, entries: data.entries });
       toast(`Loaded ${found} from the folder`);
     } else {
       await folder.writeEverything(getState());
@@ -195,7 +195,7 @@ export function mount(el, { refreshStatus }) {
     'folder-load': async () => {
       const data = await folder.readAll();
       if (!confirm(`Replace what's in this browser with the folder's ${data.invoices.length} invoice(s) and ${data.clients.length} client(s)?`)) return;
-      replaceAll({ settings: data.settings || s.settings, clients: data.clients, invoices: data.invoices });
+      replaceAll({ settings: data.settings || s.settings, clients: data.clients, invoices: data.invoices, entries: data.entries });
       toast('Loaded from folder');
     },
     'script-copy': async () => {

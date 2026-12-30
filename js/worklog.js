@@ -18,14 +18,14 @@ export function fmtDays(n) {
   return String(Number(n));
 }
 
-// "1 day", "0.5 day", "1.5 days": plural only above one
-export function daysLabel(n) {
-  return `${fmtDays(n)} ${n > 1 ? 'days' : 'day'}`;
+// "1 day", "0.5 day", "1.5 days": plural only above one. `word` is 'hour' for hour-billed items.
+export function daysLabel(n, word = 'day') {
+  return `${fmtDays(n)} ${word}${n > 1 ? 's' : ''}`;
 }
 
 // "Dec 1, 2, 3 (1 day each) · Dec 8 (0.5 day)" then "3.5 days total".
 // Days of the same length are grouped; groups run in order of their first date.
-export function workNoteText(log) {
+export function workNoteText(log, word = 'day') {
   const entries = (log || [])
     .filter((e) => e.date && Number(e.days) > 0)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -49,11 +49,11 @@ export function workNoteText(log) {
       return sameMonth ? String(d) : `${MONTHS[m - 1]} ${d}`;
     });
     return dates.length > 1
-      ? `${shown.join(', ')} (${daysLabel(days)} each)`
-      : `${shown[0]} (${daysLabel(days)})`;
+      ? `${shown.join(', ')} (${daysLabel(days, word)} each)`
+      : `${shown[0]} (${daysLabel(days, word)})`;
   }).join(' · ');
 
-  return `${line}\n${daysLabel(totalDays(entries))} total`;
+  return `${line}\n${daysLabel(totalDays(entries), word)} total`;
 }
 
 // Put `newNote` into `notes`: replace the text inserted last time (`oldNote`) if it is still

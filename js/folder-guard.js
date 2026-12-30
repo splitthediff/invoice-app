@@ -6,11 +6,12 @@ const list = (d, key) => d?.[key] || [];
 
 // What is in the folder: settings.json counts too, because it holds the studio details and Sheet link.
 export function folderHasData(folderData) {
-  return list(folderData, 'invoices').length > 0 || list(folderData, 'clients').length > 0 || Boolean(folderData?.settings);
+  return list(folderData, 'invoices').length > 0 || list(folderData, 'clients').length > 0
+    || list(folderData, 'entries').length > 0 || Boolean(folderData?.settings);
 }
 
 export function browserHasData(local) {
-  return list(local, 'invoices').length > 0 || list(local, 'clients').length > 0;
+  return list(local, 'invoices').length > 0 || list(local, 'clients').length > 0 || list(local, 'entries').length > 0;
 }
 
 // True when everything in the folder is also in the browser, and at least as new,
@@ -19,8 +20,10 @@ export function browserCovers(local, folderData) {
   const newer = (a, b) => (a.updatedAt || '') >= (b.updatedAt || '');
   const invoices = new Map(list(local, 'invoices').map((i) => [i.id, i]));
   const clients = new Set(list(local, 'clients').map((c) => c.id));
+  const entries = new Map(list(local, 'entries').map((e) => [e.id, e]));
   return list(folderData, 'invoices').every((i) => invoices.has(i.id) && newer(invoices.get(i.id), i))
-    && list(folderData, 'clients').every((c) => clients.has(c.id));
+    && list(folderData, 'clients').every((c) => clients.has(c.id))
+    && list(folderData, 'entries').every((e) => entries.has(e.id));
 }
 
 // 'write': safe to save the browser's data into the folder

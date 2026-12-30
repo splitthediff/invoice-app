@@ -16,6 +16,13 @@ export const DEFAULT_SETTINGS = {
   notes: '',
   nextNumber: 1044,
   sectionNames: ['Animation', 'Design', 'Direction', 'Expenses'],
+  // Roles for the time calendar: what each is billed by and its default rate
+  roles: [
+    { name: 'Animation', unit: 'day', rate: '' },
+    { name: 'Design', unit: 'day', rate: '' },
+    { name: 'Direction', unit: 'day', rate: '' },
+  ],
+  hoursPerDay: 8,
   units: ['day', 'hour', 'week', 'item'],
   sheetUrl: '',
   sheetToken: '',
@@ -34,6 +41,7 @@ export function load() {
     settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
     clients: data.clients || [],
     invoices: data.invoices || [],
+    entries: data.entries || [],
     outbox: data.outbox || [],
   };
   return state;
@@ -48,16 +56,17 @@ export function persist() {
 }
 
 // Replace everything (restore from a backup or from the folder).
-export function replaceAll({ settings, clients, invoices }) {
+export function replaceAll({ settings, clients, invoices, entries }) {
   state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
   state.clients = clients || [];
   state.invoices = invoices || [];
+  state.entries = entries || [];
   persist();
 }
 
 export function backupData() {
-  const { settings, clients, invoices } = getState();
-  return { app: 'invoice-app', version: 1, savedAt: new Date().toISOString(), settings, clients, invoices };
+  const { settings, clients, invoices, entries } = getState();
+  return { app: 'invoice-app', version: 1, savedAt: new Date().toISOString(), settings, clients, invoices, entries };
 }
 
 export const uid = () => crypto.randomUUID();
