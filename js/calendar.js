@@ -5,9 +5,9 @@ import { esc, nl } from './util.js';
 import { todayISO } from './money.js';
 import { workNoteText, totalDays, fmtDays } from './worklog.js';
 
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const PRESETS = [[1, '1'], [0.75, '¾'], [0.5, '½'], [0.25, '¼']];
 
 const pad = (n) => String(n).padStart(2, '0');

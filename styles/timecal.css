@@ -1,0 +1,36 @@
+/* Roles table in Settings */
+.role-head, .role-row { display: grid; grid-template-columns: 2fr 1fr 1fr 32px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.role-head span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+
+/* Calendar page */
+.timecal { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; max-width: 1200px; }
+.tc-month { min-width: 150px; text-align: center; }
+.tc-unbilled { margin: 0 0 14px; font-size: 13px; }
+.tc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.tc-wd { text-align: center; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-bottom: 4px; }
+.tc-day { position: relative; min-height: 88px; padding: 6px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; font: inherit; color: var(--ink); display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.tc-day:hover { border-color: var(--ink); }
+.tc-day.is-today .tc-num { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 0 6px; }
+.tc-day.is-selected { outline: 2px solid var(--ink); outline-offset: 1px; }
+.tc-num { font-size: 12px; font-weight: 700; align-self: flex-start; }
+.tc-hours { font-size: 12px; }
+.tc-chips { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tc-chip, .tc-more { font-style: normal; font-size: 10px; line-height: 1.5; padding: 0 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-more { color: var(--muted); }
+.tc-side { background: var(--panel); border-radius: 4px; padding: 16px 18px; position: sticky; top: 70px; }
+.tc-side h3 { margin: 0 0 10px; font-size: 14px; }
+.tc-side h4 { margin: 16px 0 8px; font-size: 13px; }
+.tc-entries { list-style: none; margin: 0 0 8px; padding: 0; }
+.tc-entry { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.tc-entry.is-billed { opacity: .65; }
+.tc-entry-btns { display: flex; gap: 10px; white-space: nowrap; font-size: 12px; }
+.tc-form label { margin-bottom: 8px; }
+.tc-form input, .tc-form select { width: 100%; }
+.tc-quick { display: flex; gap: 6px; margin: -2px 0 10px; }
+.tc-dialog { min-width: 380px; }
+.tc-modes { display: flex; gap: 22px; margin: 12px 0; }
+.tc-modes input { width: auto; margin: 0; }
+.tc-modes .inline { white-space: nowrap; margin: 0; }
+.tc-modes .inline, label.inline { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 400; color: var(--ink); }
+.tc-sum { font-size: 13px; margin: 12px 0; }
+@media (max-width: 900px) { .timecal { grid-template-columns: 1fr; } .tc-side { position: static; } }

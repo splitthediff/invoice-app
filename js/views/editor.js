@@ -7,6 +7,7 @@ import { esc, toast } from '../util.js';
 import { addDays, todayISO, termsFor, lineCents, fmt, pdfName } from '../money.js';
 import { openWorkCalendar } from '../calendar.js';
 import { workNoteText, totalDays, fmtDays, applyToNotes } from '../worklog.js';
+import { takePending } from '../pending.js';
 
 const blankItem = () => ({ item: '', qty: '', unit: '', rate: '', notes: '' });
 const CLIENT_FIELDS = ['name', 'contact', 'phone', 'email', 'address', 'terms', 'notes'];
@@ -33,7 +34,9 @@ export function newInvoice(settings, from = null) {
       paidDate: '',
       dueOverride: false,
     };
-  // A duplicate starts with no logged days, and without the dates line the calendar wrote
+  // A duplicate is not billed from the same time entries, and starts with no logged days,
+  // and without the dates line the calendar wrote
+  if (from) delete inv.timeEntries;
   for (const sec of from ? inv.sections : []) {
     for (const it of sec.items) {
       it.notes = applyToNotes(it.notes, it.workNote, '');
@@ -50,7 +53,7 @@ export function newInvoice(settings, from = null) {
   return inv;
 }
 
-export function mount(el, { id, from }) {
+export function mount(el, { id, from, fromTime }) {
   const s = getState();
   const existing = id ? s.invoices.find((x) => x.id === id) : null;
   if (id && !existing) {
@@ -59,8 +62,19 @@ export function mount(el, { id, from }) {
   }
   const source = from ? s.invoices.find((x) => x.id === from) : null;
   let inv = existing ? structuredClone(existing) : newInvoice(s.settings, source);
+  const draft = !existing && !source && fromTime ? takePending() : null;
+  if (draft) {
+    // an unsaved invoice built from the time calendar
+    const c = s.clients.find((x) => x.id === draft.clientId);
+    inv.clientId = draft.clientId;
+    inv.client = clientSnapshot(c);
+    inv.job = draft.job;
+    inv.sections = draft.sections.map((sec) => ({ title: sec.title, items: sec.items.map((it) => ({ ...blankItem(), ...it })) }));
+    inv.timeEntries = draft.timeEntries;
+    inv.dueDate = addDays(inv.date, termsFor(c, s.settings));
+  }
   let savedNumber = existing ? existing.number : null;
-  let dirty = Boolean(source);   // a duplicate is unsaved from the start; a blank invoice isn't until you type
+  let dirty = Boolean(source || draft);   // a duplicate or time draft is unsaved from the start; a blank invoice isn't until you type
   let addingClient = false;
 
   el.innerHTML = `

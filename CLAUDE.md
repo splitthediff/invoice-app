@@ -13,6 +13,7 @@ No build step, no dependencies. Plain HTML, CSS and ES modules.
 
 - `js/money.js`: pure calculations. Money is in cents, each line rounded to the cent (qty can be 1.25, 1.5). Tested.
 - `js/render-invoice.js`: the invoice markup, shared by the live preview and printing.
+- `js/time.js` (pure, tested) turns time entries into invoice sections and items; `js/views/calendar.js` is the Calendar page; `js/pending.js` hands a draft invoice built from time over to the editor. Entries live in `state.entries` (`{id, date, clientId, job, role, hours, note, invoiceId?}`), in `entries.json` in the folder and in backups; roles and `hoursPerDay` are in settings. Not sent to the Sheet.
 - `js/views/`: `invoices.js` (the log), `editor.js` (form plus live preview), `clients.js`, `settings.js`. `js/main.js` is a hash router.
 - Storage, three copies of everything:
   - `js/store.js`: browser localStorage, key `invoice-app-v1` (the working copy)

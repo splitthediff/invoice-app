@@ -104,6 +104,40 @@ export function mount(el, { refreshStatus }) {
       </div>`;
   }
 
+  // Roles for the time calendar. `rolesDraft` holds unsaved edits while rows are added or removed.
+  let rolesDraft = null;
+  const currentRoles = () => rolesDraft || getState().settings.roles.map((r) => ({ ...r }));
+
+  function readRoles() {
+    const rows = [...el.querySelectorAll('.role-row')];
+    return rows.map((row) => ({
+      name: row.querySelector('[name=rname]').value,
+      unit: row.querySelector('[name=runit]').value,
+      rate: row.querySelector('[name=rrate]').value,
+    }));
+  }
+
+  function rolesPanel() {
+    return `
+      <form class="panel roles-form" autocomplete="off">
+        <h3>Roles and rates (for the Calendar)</h3>
+        <p class="muted">Pick a role when you log time. Each role is billed by the day or by the hour at its rate. You can still change a rate on the invoice.</p>
+        <div class="role-head"><span>Role</span><span>Billed by</span><span>Rate</span><span></span></div>
+        ${currentRoles().map((r, i) => `
+          <div class="role-row">
+            <input name="rname" value="${esc(r.name)}" placeholder="e.g. Animation">
+            <select name="runit"><option value="day" ${r.unit !== 'hour' ? 'selected' : ''}>day</option><option value="hour" ${r.unit === 'hour' ? 'selected' : ''}>hour</option></select>
+            <input name="rrate" type="number" step="any" min="0" value="${esc(r.rate)}" placeholder="0.00">
+            <button type="button" class="icon" data-action="role-remove" data-i="${i}" title="Remove role">✕</button>
+          </div>`).join('')}
+        <button type="button" class="link" data-action="role-add">+ Add role</button>
+        <div class="grid2">
+          <label>Hours in a day (hours ÷ this = days on the invoice)<input name="hoursPerDay" type="number" step="any" min="1" value="${esc(getState().settings.hoursPerDay)}"></label>
+        </div>
+        <div class="row-btns"><button class="btn btn-primary" type="submit">Save roles</button></div>
+      </form>`;
+  }
+
   function render() {
     el.innerHTML = `
       <div class="bar"><h2>Settings</h2></div>
@@ -141,6 +175,8 @@ export function mount(el, { refreshStatus }) {
         </div>
       </form>
 
+      ${rolesPanel()}
+
       <div class="panel">
         <h3>Sheet connection</h3>
         <p>${isLocalTest ? 'Switched off on this local test copy.' : sheet.configured() ? `${sheet.pending() ? `${sheet.pending()} change(s) waiting to send.` : 'Everything is sent.'}` : 'Not set up yet.'}</p>
@@ -168,6 +204,18 @@ export function mount(el, { refreshStatus }) {
 
   el.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (e.target.classList.contains('roles-form')) {
+      const seen = new Set();
+      const roles = readRoles()
+        .map((r) => ({ name: r.name.trim(), unit: r.unit === 'hour' ? 'hour' : 'day', rate: r.rate === '' ? '' : Number(r.rate) }))
+        .filter((r) => r.name && !seen.has(r.name.toLowerCase()) && seen.add(r.name.toLowerCase()));
+      const perDay = Number(new FormData(e.target).get('hoursPerDay'));
+      rolesDraft = null;
+      await saveSettings({ ...getState().settings, roles, hoursPerDay: perDay > 0 ? perDay : 8 });
+      render();
+      toast('Roles saved');
+      return;
+    }
     const d = Object.fromEntries(new FormData(e.target));
     const lines = (v) => [...new Set(String(v).split('\n').map((x) => x.trim()).filter(Boolean))];
     const next = {
@@ -188,6 +236,8 @@ export function mount(el, { refreshStatus }) {
   });
 
   const run = {
+    'role-add': () => { rolesDraft = [...readRoles(), { name: '', unit: 'day', rate: '' }]; },
+    'role-remove': (b) => { rolesDraft = readRoles().filter((_, i) => i !== Number(b.dataset.i)); },
     'folder-connect': pickFolder,
     'folder-change': pickFolder,
     'folder-reconnect': async () => { await folder.reconnect(); },
@@ -228,7 +278,7 @@ export function mount(el, { refreshStatus }) {
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (!run[action]) return;
     try {
-      await run[action]();
+      await run[action](e.target.closest('[data-action]'));
     } catch (err) {
       if (err.name === 'AbortError') { /* picker closed */ }
       else if (action === 'sheet-test' && err instanceof TypeError) toast('Could not reach the Sheet. Check the Web app URL ends in /exec, and that the deployment says Who has access: Anyone.');

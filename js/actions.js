@@ -81,6 +81,17 @@ export async function saveInvoice(inv, previousNumber) {
   sheet.queue(invoiceMessage(inv, s.settings));
   await folder.writeInvoice(inv);
   await folder.writeData('settings.json', s.settings);
+  if (markBilled(s, inv.timeEntries, inv.id)) await folder.writeData('entries.json', s.entries);
+}
+
+// Put time entries on (or take them off) an invoice. Returns true if any entry changed.
+function markBilled(s, ids, invoiceId) {
+  let changed = false;
+  for (const e of s.entries) {
+    if (ids?.includes(e.id) && e.invoiceId !== invoiceId) { e.invoiceId = invoiceId; changed = true; }
+  }
+  if (changed) persist();
+  return changed;
 }
 
 export async function deleteInvoice(inv) {
@@ -89,6 +100,13 @@ export async function deleteInvoice(inv) {
   persist();
   sheet.queue({ type: 'deleteInvoice', number: inv.number });
   await folder.removeInvoice(inv.number);
+  // its time goes back to unbilled
+  const freed = s.entries.filter((e) => e.invoiceId === inv.id);
+  if (freed.length) {
+    freed.forEach((e) => { delete e.invoiceId; });
+    persist();
+    await folder.writeData('entries.json', s.entries);
+  }
 }
 
 export async function saveClient(client) {
@@ -105,6 +123,20 @@ export async function deleteClient(client) {
   persist();
   sheet.queue({ type: 'deleteClient', id: client.id });
   await folder.writeData('clients.json', s.clients);
+}
+
+export async function saveEntry(entry) {
+  const s = getState();
+  upsert(s.entries, entry);
+  persist();
+  await folder.writeData('entries.json', s.entries);
+}
+
+export async function deleteEntry(entry) {
+  const s = getState();
+  s.entries = s.entries.filter((x) => x.id !== entry.id);
+  persist();
+  await folder.writeData('entries.json', s.entries);
 }
 
 export async function saveSettings(settings) {

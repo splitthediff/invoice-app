@@ -8,6 +8,7 @@ import * as invoicesView from './views/invoices.js';
 import * as editorView from './views/editor.js';
 import * as clientsView from './views/clients.js';
 import * as settingsView from './views/settings.js';
+import * as calendarView from './views/calendar.js';
 
 load();
 
@@ -38,16 +39,19 @@ function route(e) {
   current.destroy?.();
   currentHash = location.hash || '#/invoices';
   const { name, id, params } = parse(currentHash);
-  view.innerHTML = '';
+  // a fresh container per page, so listeners a page adds to it never pile up across visits
+  const host = document.createElement('div');
+  view.replaceChildren(host);
   document.querySelectorAll('.nav a').forEach((a) => {
     a.classList.toggle('is-active', a.dataset.nav === (name === 'invoice' ? 'invoices' : name));
   });
   const ctx = { refreshStatus };
-  if (name === 'new') current = editorView.mount(view, { from: params.get('from') });
-  else if (name === 'invoice') current = editorView.mount(view, { id });
-  else if (name === 'clients') current = clientsView.mount(view, ctx);
-  else if (name === 'settings') current = settingsView.mount(view, ctx);
-  else current = invoicesView.mount(view, ctx);
+  if (name === 'new') current = editorView.mount(host, { from: params.get('from'), fromTime: params.get('time') });
+  else if (name === 'invoice') current = editorView.mount(host, { id });
+  else if (name === 'calendar') current = calendarView.mount(host, ctx);
+  else if (name === 'clients') current = clientsView.mount(host, ctx);
+  else if (name === 'settings') current = settingsView.mount(host, ctx);
+  else current = invoicesView.mount(host, ctx);
   window.scrollTo(0, 0);
 }
 
